@@ -1,0 +1,291 @@
+// 앱 모듈: 제품 변형 ft1 / ft2 = APK 두 개 (패키지 org.ftport.ft1 / org.ftport.ft2).
+//
+// - 네이티브: 저장소 뿌리 CMakeLists.txt를 FT_BUILD_ANDROID로 빌드 → libSDL3.so + libmain.so
+// - SDL3: .sdl/SDL3 (Gradle이 준비. 데스크톱 빌드가 받아 둔 소스가 있으면 복사, 없으면 내려받음).
+//   Java 쪽 SDLActivity도 여기서 쓴다
+// - FreeType: .sdl/freetype (SDL3과 같은 방식. 가져오기에서 이용자가 넣은 Windows 글꼴로 글꼴 만들기)
+// - 게임 데이터: git에 넣지 않는 ../../private/ft1, ../../work/fonts/ft1을 빌드할 때 자산으로 넣는다.
+//   ../../private/ft1-voice-patch, ft2-voice-patch가 있으면 그 위에 덧씌운다 (대사 음성 패치)
+//   최상위 파일(exe·dll·로그)과 backup/, Save/는 뺀다. 첫 실행 때 앱 내부 저장소로 풀린다 (android_support.h)
+import java.nio.file.Files
+import java.nio.file.Path
+
+plugins {
+    id 'com.android.application'
+}
+
+def repoRoot = rootProject.file('../..')
+def sdlVersion = '3.4.22'
+def sdlDir = rootProject.file('.sdl/SDL3')
+
+// 설정 단계에서 SDL 소스를 준비한다 (Java 소스 폴더와 CMake 인자가 이 경로를 쓴다)
+if (!new File(sdlDir, 'CMakeLists.txt').exists()) {
+    def fetched = new File(repoRoot, 'work/build/desktop/_deps/sdl3-src')
+    if (new File(fetched, 'CMakeLists.txt').exists()) {
+        copy { from fetched; into sdlDir }
+    } else {
+        def tgz = rootProject.file(".sdl/SDL3-${sdlVersion}.tar.gz")
+        tgz.parentFile.mkdirs()
+        new URL("https://github.com/libsdl-org/SDL/archive/refs/tags/release-${sdlVersion}.tar.gz")
+            .withInputStream { i -> tgz.withOutputStream { o -> o << i } }
+        copy {
+            from tarTree(resources.gzip(tgz))
+            into rootProject.file('.sdl')
+        }
+        rootProject.file(".sdl/SDL-release-${sdlVersion}").renameTo(sdlDir)
+    }
+}
+
+// 개인판(ft1/ft2) 아이콘 폴더: private/android/<게임>-res가 있으면 그것, 없으면 공개판 아이콘(src/<게임>pub/res)
+def personalRes(String game) {
+    def priv = new File(rootProject.file('../..'), "private/android/${game}-res")
+    return priv.isDirectory() ? priv : file("src/${game}pub/res")
+}
+
+def freetypeVersion = '2-13-3'
+def freetypeDir = rootProject.file('.sdl/freetype')
+if (!new File(freetypeDir, 'CMakeLists.txt').exists()) {
+    def fetched = new File(repoRoot, 'work/build/desktop/_deps/freetype-src')
+    if (new File(fetched, 'CMakeLists.txt').exists()) {
+        copy { from fetched; into freetypeDir }
+    } else {
+        def tgz = rootProject.file(".sdl/freetype-${freetypeVersion}.tar.gz")
+        tgz.parentFile.mkdirs()
+        new URL("https://github.com/freetype/freetype/archive/refs/tags/VER-${freetypeVersion}.tar.gz")
+            .withInputStream { i -> tgz.withOutputStream { o -> o << i } }
+        copy {
+            from tarTree(resources.gzip(tgz))
+            into rootProject.file('.sdl')
+        }
+        rootProject.file(".sdl/freetype-VER-${freetypeVersion}").renameTo(freetypeDir)
+    }
+}
+
+// 게임 데이터 자산: game/<하위 폴더>, fonts/<ft1|ft2>/…, manifest.txt (첫 줄 도장, 이후 "크기 경로")
+abstract class PrepareGameAssets extends DefaultTask {
+    // 게임 폴더. 공개판(ft1pub/ft2pub)은 없음: 데이터는 사용자가 앱에서 가져온다 (PUBLIC_DIST_PLAN 3절)
+    @Optional @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getGameDir()
+
+    // app.txt (android_support::read_app_info): "game ft1|ft2", "pub 0|1", "version …"
+    @Input
+    abstract Property<String> getAppInfo()
+
+    @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getFontDir()
+
+    @Input
+    abstract Property<String> getFontName()
+
+    // 덧씌울 패치 폴더 (음성 패치 ft1-voice-patch / ft2-voice-patch: Data·Wave). 같은 경로는 패치 파일로 바꾼다
+    @Optional @InputDirectory @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getPatchDir()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    static boolean skipName(String n) {
+        // aapt가 자산에서 빼는 이름 (숨김 파일, Thumbs.db 등)
+        return n.startsWith('.') || n.equalsIgnoreCase('thumbs.db') || n.endsWith('~')
+    }
+
+    @TaskAction
+    void run() {
+        Path out = outputDir.get().asFile.toPath()
+        out.toFile().deleteDir()
+        Files.createDirectories(out)
+        // 경로(소문자) → [자산 경로, 크기]. 패치는 같은 경로(대소문자 무시)를 덮어쓴다
+        Map<String, List> entries = new LinkedHashMap<>()
+        long newest = 0
+        Closure copyTree
+        copyTree = { Path src, String rel ->
+            src.toFile().listFiles().sort { it.name }.each { File f ->
+                if (PrepareGameAssets.skipName(f.name)) return
+                String r = rel.isEmpty() ? f.name : rel + '/' + f.name
+                if (f.isDirectory()) {
+                    if (f.name.startsWith('_')) return  // aapt: <dir>_*
+                    copyTree(f.toPath(), r)
+                } else {
+                    String key = r.toLowerCase(Locale.ROOT)
+                    String keep = entries.containsKey(key) ? entries[key][0] : r
+                    Path dst = out.resolve(keep)
+                    Files.createDirectories(dst.parent)
+                    Files.copy(f.toPath(), dst, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                    entries[key] = [keep, f.length()]
+                    newest = Math.max(newest, f.lastModified())
+                }
+            }
+        }
+        out.resolve('app.txt').toFile().text = appInfo.get()
+        if (gameDir.isPresent()) {
+        // 원본 게임 폴더: 하위 폴더만 (backup, Save 제외)
+        gameDir.get().asFile.listFiles().sort { it.name }.each { File d ->
+            if (!d.isDirectory() || PrepareGameAssets.skipName(d.name)) return
+            if (d.name.equalsIgnoreCase('backup') || d.name.equalsIgnoreCase('save')) return
+            copyTree(d.toPath(), 'game/' + d.name)
+        }
+        // Ft.exe: 엔진이 글·대화상자·메뉴를 여기서 읽는다 (PUBLIC_DIST_PLAN P3)
+        File exe = gameDir.get().asFile.listFiles().find { it.isFile() && it.name.equalsIgnoreCase('Ft.exe') }
+        if (exe == null) throw new GradleException("Ft.exe not found in ${gameDir.get().asFile}")
+        Files.copy(exe.toPath(), out.resolve('game/Ft.exe'), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        entries['ft.exe'] = ['game/Ft.exe', exe.length()]
+        newest = Math.max(newest, exe.lastModified())
+        }
+        if (patchDir.isPresent()) {
+            patchDir.get().asFile.listFiles().sort { it.name }.each { File d ->
+                if (d.isDirectory() && !PrepareGameAssets.skipName(d.name)) copyTree(d.toPath(), 'game/' + d.name)
+            }
+        }
+        copyTree(fontDir.get().asFile.toPath(), 'fonts/' + fontName.get())
+        List<String> lines = entries.values().collect { "${it[1]} ${it[0]}".toString() }
+        long total = entries.values().sum(0L) { it[1] as long }
+        String stamp = "files=${lines.size()} bytes=${total} newest=${newest}"
+        out.resolve('manifest.txt').toFile().text = ([stamp] + lines).join('\n') + '\n'
+    }
+}
+
+android {
+    namespace = 'org.ftport.engine'
+    compileSdk = 36
+    ndkVersion = '29.0.14206865'
+
+    defaultConfig {
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = '0.1'
+        externalNativeBuild {
+            cmake {
+                arguments '-DFT_BUILD_ANDROID=ON', '-DFT_BUILD_DESKTOP=OFF', '-DFT_BUILD_TOOLS=OFF',
+                        "-DFETCHCONTENT_SOURCE_DIR_SDL3=${sdlDir.absolutePath.replace('\\', '/')}",
+                        "-DFETCHCONTENT_SOURCE_DIR_FREETYPE=${freetypeDir.absolutePath.replace('\\', '/')}",
+                        '-DANDROID_STL=c++_shared'
+            }
+        }
+        ndk {
+            abiFilters 'arm64-v8a', 'x86_64'  // 실기기 + 에뮬레이터
+        }
+    }
+
+    buildFeatures {
+        resValues = true
+    }
+
+    // 서명 키는 private/android/에 둔다 (git 제외, docs/BUILD.md "서명 키"). storeFile은 그 폴더 기준.
+    // 개인판: keystore.properties + release.jks. 없으면 개인판 릴리스 APK는 서명되지 않는다 (scripts/build-dist.cmd가 알려 줌)
+    def keyDir = new File(repoRoot, 'private/android')
+    def ksFile = new File(keyDir, 'keystore.properties')
+    // 공개판 서명 키: keystore-pub.properties + pub.jks (개인판 키와 따로. 잃으면 같은 앱으로 업데이트 불가)
+    def pubKsFile = new File(keyDir, 'keystore-pub.properties')
+    signingConfigs {
+        if (pubKsFile.exists()) {
+            def ks = new Properties()
+            pubKsFile.withInputStream { ks.load(it) }
+            pub {
+                storeFile = new File(keyDir, ks.getProperty('storeFile'))
+                storePassword = ks.getProperty('storePassword')
+                keyAlias = ks.getProperty('keyAlias')
+                keyPassword = ks.getProperty('keyPassword')
+            }
+        }
+        if (ksFile.exists()) {
+            def ks = new Properties()
+            ksFile.withInputStream { ks.load(it) }
+            release {
+                storeFile = new File(keyDir, ks.getProperty('storeFile'))
+                storePassword = ks.getProperty('storePassword')
+                keyAlias = ks.getProperty('keyAlias')
+                keyPassword = ks.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = false  // 자바는 SDLActivity·FtActivity뿐 (JNI로 이름을 찾으므로 줄이지 않음)
+            // 서명은 제품 변형마다 (개인판 release 키, 공개판 pub 키). 빌드 형식에 두면 변형 설정을 덮는다
+        }
+    }
+
+    flavorDimensions += 'game'
+    productFlavors {
+        ft1 {
+            dimension = 'game'
+            applicationId = 'org.ftport.ft1'
+            versionName = '1.0.0'
+            resValue 'string', 'app_name', 'Farland Tactics'
+            if (ksFile.exists()) signingConfig = signingConfigs.release
+            manifestPlaceholders = [appIcon: '@mipmap/ic_launcher']  // 아이콘: 아래 sourceSets (personalRes)
+        }
+        ft2 {
+            dimension = 'game'
+            applicationId = 'org.ftport.ft2'
+            versionName = '1.0.0'
+            resValue 'string', 'app_name', 'Farland Tactics 2'
+            if (ksFile.exists()) signingConfig = signingConfigs.release
+            manifestPlaceholders = [appIcon: '@mipmap/ic_launcher']  // 아이콘: 아래 sourceSets (personalRes)
+        }
+        // 공개판 (PUBLIC_DIST_PLAN 6절): 게임 데이터·원작 이름·아이콘 없음, 패키지가 달라 개인판과 함께 설치된다.
+        // 아이콘은 tools/make_pub_icon.py (src/ft?pub/res), 서명은 공개용 키 (keystore-pub.properties)
+        ft1pub {
+            dimension = 'game'
+            applicationId = 'org.ftport.pub.ft1'
+            versionName = '1.0.0'
+            resValue 'string', 'app_name', 'FT1 Port'
+            manifestPlaceholders = [appIcon: '@mipmap/ic_launcher']
+            if (pubKsFile.exists()) signingConfig = signingConfigs.pub
+        }
+        ft2pub {
+            dimension = 'game'
+            applicationId = 'org.ftport.pub.ft2'
+            versionName = '1.0.0'
+            resValue 'string', 'app_name', 'FT2 Port'
+            manifestPlaceholders = [appIcon: '@mipmap/ic_launcher']
+            if (pubKsFile.exists()) signingConfig = signingConfigs.pub
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = new File(repoRoot, 'CMakeLists.txt')
+            version = '3.31.6'
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += new File(sdlDir, 'android-project/app/src/main/java')
+        }
+        // 개인판 아이콘: 원본 Ft.exe 아이콘으로 만든 것(tools/make_icon.py)은 저장소에 넣지 않고 private/android/ft?-res에 둔다.
+        // 없으면 공개판 아이콘을 쓴다
+        ft1 { res.srcDirs = [personalRes('ft1')] }
+        ft2 { res.srcDirs = [personalRes('ft2')] }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def flavor = variant.flavorName
+        def pub = flavor.endsWith('pub')
+        def game = pub ? flavor - 'pub' : flavor
+        def task = project.tasks.register("prepare${variant.name.capitalize()}GameAssets", PrepareGameAssets) {
+            // 글꼴 폴더(work/ 아래): 개인판 기본 fonts (Windows 글꼴로 뜬 것), -PftFonts=fonts-pub이면 Noto Sans KR판.
+            // 공개판은 늘 fonts-pub (tools/make_fonts_noto.py, PUBLIC_DIST_PLAN 5절)
+            def fonts = pub ? 'fonts-pub' : (project.findProperty('ftFonts') ?: 'fonts')
+            fontDir.set(new File(repoRoot, "work/${fonts}/${game}"))
+            fontName.set(game)
+            appInfo.set("game ${game}\npub ${pub ? 1 : 0}\nversion ${variant.outputs[0].versionName.getOrElse('')}\n")
+            if (!pub) {
+                gameDir.set(new File(repoRoot, "private/${game}"))
+                def patch = new File(repoRoot, "private/${game}-voice-patch")  // 음성 패치 (있으면)
+                if (patch.isDirectory()) patchDir.set(patch)
+            }
+            outputDir.set(project.layout.buildDirectory.dir("gameassets/${variant.name}"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(task) { it.outputDir }
+    }
+}

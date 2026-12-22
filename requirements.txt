@@ -1,0 +1,7 @@
+# Python 도구·테스트 (Python 3.10 이상). pip install -r requirements.txt
+Pillow>=10
+numpy>=1.26
+pefile>=2023.2.7
+unicorn>=2.0
+pytest>=8
+fonttools>=4.40

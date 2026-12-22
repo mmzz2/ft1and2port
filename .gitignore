@@ -1,0 +1,55 @@
+# 저장소 밖에 둘 자료는 두 폴더에만 둔다 (git에 넣지 않음).
+#   private/  원본 게임 데이터·음성 패치·다른 버전·세이브·백업, 원작에서 나온 자료 (개인판 아이콘, exe 리소스 덤프),
+#             서명 키 (private/android). 저작물·비밀이라 공개 저장소에 넣지 않음. docs/BUILD.md 참고
+#   work/     다시 만들 수 있는 산출물: 빌드(work/build), 배포본(work/dist, work/dist2), 추출·덤프(work/extracted),
+#             비트맵 글꼴(work/fonts, work/fonts-pub), 받은 글꼴(work/third_party/fonts), 로그
+/private/
+/work/
+
+# 빌드 산출물 (다른 곳에서 만든 경우)
+cmake-build-*/
+*.o
+*.obj
+*.pdb
+*.ilk
+
+# Android / Gradle
+.gradle/
+local.properties
+*.apk
+*.aab
+.cxx/
+**/build/
+captures/
+# SDL·FreeType 소스 (Gradle이 준비)
+/platform/android/.sdl/
+# 서명 키는 private/android/에 둔다. 잘못 놓아도 올라가지 않게
+*.jks
+/platform/android/release.jks
+/platform/android/keystore.properties
+/platform/android/pub.jks
+/platform/android/keystore-pub.properties
+
+# Ghidra 프로젝트 (로컬 분석 DB)
+*.gpr
+*.rep/
+*.lock
+*.lock~
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 로그·덤프
+*.log
+*.dmp
