@@ -168,6 +168,18 @@ scripts\build-dist.cmd pub
   - 음성 패치는 `private/ft1-voice-patch`를 씁니다.
   - 글꼴은 `work/fonts/ft1`에서 찾습니다.
   - 자세한 옵션은 [ENGINE.md](ENGINE.md)에 있습니다.
+- **기기의 세이브 백업·복원 (adb):**
+  ```bat
+  python tools\saves.py list
+  rem → private\saves\device\<패키지>\<날짜-시각>\
+  python tools\saves.py backup
+  rem 넣기 전에 기기의 지금 세이브를 먼저 백업함
+  python tools\saves.py restore ft1 private\saves\ft1
+  ```
+  - 앱을 강제 종료했다가 다시 켜서 세이브를 꺼내거나 넣습니다. 게임 중이면 먼저 게임 안에서 저장하세요.
+  - 기기가 여러 대 연결돼 있으면 `-s <시리얼>`로 고릅니다.
+  - 공개판과 개인판이 둘 다 깔려 있으면 `--pub` 또는 `--personal`로 고릅니다.
+  - 1.0.0 앱은 백업 파일을 adb가 읽을 수 없게 만들어서 backup이 실패합니다. 다음 버전 앱에서 고쳤습니다.
 - **테스트:** `python -m pytest tests`
   - 데스크톱 빌드가 필요합니다.
   - 원본·글꼴이 없는 테스트는 건너뜁니다. 원본 없이 받은 그대로면 31개 통과, 나머지는 건너뜀입니다.

@@ -165,6 +165,10 @@ inline void sync_saves(const std::filesystem::path& sdir) {
     if (!e.is_regular_file() || !is_save(n)) continue;
     std::error_code ce;
     fs::copy_file(e.path(), bak / n, fs::copy_options::overwrite_existing, ce);
+    // 내부 세이브는 0600이라 복사본도 0600이 되어 adb(shell, ext_data_rw 그룹)가 못 읽는다. 그룹에도 연다
+    fs::permissions(bak / n,
+                    fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read | fs::perms::group_write,
+                    fs::perm_options::replace, ce);
   }
 }
 
