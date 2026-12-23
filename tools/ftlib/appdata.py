@@ -2,7 +2,7 @@
 
 배치는 안드로이드 개인판 자산(platform/android/app/build.gradle PrepareGameAssets)과 같다:
 
-    app.txt          "game ft1\\npub 0\\nversion 1.0.0\\n"
+    app.txt          "game ft1\\npub 0\\nversion 1.0.1\\n"
     game/            private/<게임>의 하위 폴더(backup, Save 제외) + Ft.exe,
                      그 위에 private/<게임>-voice-patch의 하위 폴더 (같은 경로는 대소문자 무시하고 패치로)
     fonts/<게임>/     work/fonts/<게임> (Windows에서 tools/make_fonts.py로 만든 것)
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 NAMES = {"ft1": "Farland Tactics", "ft2": "Farland Tactics 2"}  # 안드로이드 app_name과 같음
 SKIP_DIRS = {"backup", "save"}
 

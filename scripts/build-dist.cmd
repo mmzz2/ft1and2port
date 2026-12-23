@@ -31,7 +31,7 @@ if /i "%GAME%"=="ft1" (
   echo 쓰는 법: build-dist.cmd [ft1^|ft2^|all] [출력 폴더] [글꼴 폴더]
   exit /b 1
 )
-set VER=1.0.0
+set VER=1.0.1
 if not exist "%ROOT%\work\%FONTS%\%GAME%" (
   echo 글꼴 폴더 work\%FONTS%\%GAME%가 없습니다. docs\BUILD.md의 "글꼴"을 보세요.
   exit /b 1
@@ -57,7 +57,7 @@ exit /b 0
 
 :pub
 rem 공개판 (docs\PUBLIC_DIST_PLAN.md 6절): 게임 데이터 없는 APK 두 개 + PC 도구
-set VER=1.0.0
+set VER=1.0.1
 for %%G in (ft1 ft2) do if not exist "%ROOT%\work\fonts-pub\%%G" (
   echo work\fonts-pub\%%G가 없습니다. python tools\make_fonts_noto.py 로 만드세요. docs\BUILD.md 참고
   exit /b 1

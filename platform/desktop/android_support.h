@@ -34,7 +34,7 @@ inline void draw_progress(SDL_Renderer* ren, float f) {
   SDL_RenderPresent(ren);
 }
 
-// 앱 자산 app.txt (빌드가 만듦): "game ft1|ft2", "pub 0|1", "version 1.0.0"
+// 앱 자산 app.txt (빌드가 만듦): "game ft1|ft2", "pub 0|1", "version 1.0.1"
 struct AppInfo {
   int game = 1;
   bool pub = false;  // 공개판: 게임 데이터 없음, 가져오기 화면 (android_import.h)

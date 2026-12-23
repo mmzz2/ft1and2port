@@ -152,7 +152,7 @@ android {
     defaultConfig {
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2
         versionName = '0.1'
         externalNativeBuild {
             cmake {
@@ -211,7 +211,7 @@ android {
         ft1 {
             dimension = 'game'
             applicationId = 'org.ftport.ft1'
-            versionName = '1.0.0'
+            versionName = '1.0.1'
             resValue 'string', 'app_name', 'Farland Tactics'
             if (ksFile.exists()) signingConfig = signingConfigs.release
             manifestPlaceholders = [appIcon: '@mipmap/ic_launcher']  // 아이콘: 아래 sourceSets (personalRes)
@@ -219,7 +219,7 @@ android {
         ft2 {
             dimension = 'game'
             applicationId = 'org.ftport.ft2'
-            versionName = '1.0.0'
+            versionName = '1.0.1'
             resValue 'string', 'app_name', 'Farland Tactics 2'
             if (ksFile.exists()) signingConfig = signingConfigs.release
             manifestPlaceholders = [appIcon: '@mipmap/ic_launcher']  // 아이콘: 아래 sourceSets (personalRes)
@@ -229,7 +229,7 @@ android {
         ft1pub {
             dimension = 'game'
             applicationId = 'org.ftport.pub.ft1'
-            versionName = '1.0.0'
+            versionName = '1.0.1'
             resValue 'string', 'app_name', 'FT1 Port'
             manifestPlaceholders = [appIcon: '@mipmap/ic_launcher']
             if (pubKsFile.exists()) signingConfig = signingConfigs.pub
@@ -237,7 +237,7 @@ android {
         ft2pub {
             dimension = 'game'
             applicationId = 'org.ftport.pub.ft2'
-            versionName = '1.0.0'
+            versionName = '1.0.1'
             resValue 'string', 'app_name', 'FT2 Port'
             manifestPlaceholders = [appIcon: '@mipmap/ic_launcher']
             if (pubKsFile.exists()) signingConfig = signingConfigs.pub

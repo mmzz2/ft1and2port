@@ -65,13 +65,13 @@ scripts\build-dist.cmd [ft1|ft2|all]    (생략하면 all = FT1과 FT2 둘 다, 
 ```
 
 - `assembleFt1Release` / `assembleFt2Release`로 서명한 릴리스 APK를 만들고 `work\dist\ft1\` / `work\dist\ft2\`에 넣는다 (`work/dist/`는 git 제외, 실제 배포는 하지 않음).
-  - `FarlandTactics-FT1-1.0.0.apk` (약 245MB) / `FarlandTactics-FT2-1.0.0.apk` (약 345MB, 2026-12-20). 게임 데이터·음성 패치·글꼴 포함, arm64-v8a + x86_64
+  - `FarlandTactics-FT1-1.0.1.apk` (약 245MB) / `FarlandTactics-FT2-1.0.1.apk` (약 345MB, 2026-12-20). 게임 데이터·음성 패치·글꼴 포함, arm64-v8a + x86_64
   - `README.txt` (설치 안내, 원본 `scripts/dist/README-<ft1|ft2>.txt`), `install-<ft1|ft2>.cmd` (adb 설치), `SHA256.txt`
   - FT1·FT2는 같은 서명 키, 다른 패키지라 한 기기에 함께 설치된다
 - 서명 키: `private/android/release.jks` + `keystore.properties` (storeFile, storePassword, keyAlias, keyPassword). **git 제외, 따로 백업**.
   같은 키로 서명해야 기존 설치 위에 업데이트할 수 있다. 개발용(debug) 빌드와 서명이 달라 서로 덮어 설치할 수 없다 (지우고 설치 = 세이브도 지워짐).
   키를 새로 만들 때: `python scripts/setup.py --key release` ([BUILD.md](BUILD.md) "서명 키").
-- 버전: FT1·FT2 `versionName` 1.0.0, `versionCode` 1. 아이콘은 원본 Ft.exe 아이콘 (`private/android/ft1-res`, `ft2-res`, git 제외. 없으면 공개판 아이콘). 만들기: `python tools/make_icon.py private/ft1/Ft.exe 7 private/android/ft1-res` / `python tools/make_icon.py private/ft2/backup/Ft.exe 8 private/android/ft2-res`.
+- 버전: FT1·FT2 `versionName` 1.0.1, `versionCode` 2. 아이콘은 원본 Ft.exe 아이콘 (`private/android/ft1-res`, `ft2-res`, git 제외. 없으면 공개판 아이콘). 만들기: `python tools/make_icon.py private/ft1/Ft.exe 7 private/android/ft1-res` / `python tools/make_icon.py private/ft2/backup/Ft.exe 8 private/android/ft2-res`.
 - 확인: 깨끗한 에뮬레이터에 설치 → 데이터 풀기 → 제목 화면.
 - 출력 폴더·글꼴 폴더: `scripts\build-dist.cmd [ft1|ft2|all] [출력 폴더] [글꼴 폴더]` (2026-12-21).
 
@@ -89,6 +89,6 @@ scripts\build-dist.cmd pub [출력 폴더]     (예: pub dist2 → work\dist2\pu
   FreeType 소스는 Gradle이 `.sdl/freetype`에 준비한다 (데스크톱 빌드의 `_deps/freetype-src`가 있으면 복사).
 - 액티비티 `org.ftport.engine.FtActivity` (SDLActivity + SAF 폴더·파일 고르기, 모든 변형 공통). 가져오기 화면은 네이티브 (`platform/desktop/android_import.h`, `engine/game/import_screen`).
 - 서명 키: `private/android/pub.jks` + `keystore-pub.properties` (개인판 키와 따로, 2026-12-21 생성, RSA 4096, alias `ftportpub`). **git 제외, 따로 백업**. 잃으면 같은 앱으로 업데이트할 수 없다.
-- 배포본: `FT1Port-1.0.0.apk`, `FT2Port-1.0.0.apk`, `ftimport.exe` (데스크톱 릴리스 빌드), `README.txt` (`scripts/dist/README-pub.txt`), `NOTICE.txt` (`tools/make_notice.py`), `SHA256.txt`.
+- 배포본: `FT1Port-1.0.1.apk`, `FT2Port-1.0.1.apk`, `ftimport.exe` (데스크톱 릴리스 빌드), `README.txt` (`scripts/dist/README-pub.txt`), `NOTICE.txt` (`tools/make_notice.py`), `SHA256.txt`.
 - 에뮬레이터에서 확인하는 법: 묶음 폴더를 `adb push`로 `/sdcard/Download/`에 넣고, 가져오기 화면의 "폴더 고르기" → Download → 묶음 폴더 → "USE THIS FOLDER" → "ALLOW". Download 폴더 자체는 안드로이드가 고르지 못하게 한다.
 - 세이브 옮기기: 릴리스는 디버그 불가라 `run-as`로 내부 저장소에 넣을 수 없다. 앱이 시작할 때 외부 앱 폴더(`/sdcard/Android/data/<패키지>/files`)의 `import/`에 있는 `saveNN.dat`·`settings.ini`를 내부 세이브 폴더로 옮기고, 내부 세이브를 `backup/`에 복사한다 (`android_support::sync_saves`). 2026-12-17 실기기의 개발용 세이브를 이 방법으로 릴리스 설치본에 옮겼다 (PC 백업: `private/backup/device_ft1_20261217/`).

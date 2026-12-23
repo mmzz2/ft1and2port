@@ -36,7 +36,7 @@ PACKAGES = {
     "ft2": {"pub": "org.ftport.pub.ft2", "personal": "org.ftport.ft2"},
 }
 SAVE_RE = re.compile(r"^(save\d\d\.dat|settings\.ini)$")
-WAIT_S = 20
+WAIT_S = 90  # 새로 설치한 개인판은 첫 시작 때 게임 데이터를 푸느라 수십 초 걸린다
 
 
 class ToolError(Exception):
@@ -150,10 +150,15 @@ def restart_and_wait(dev: Device, pkg: str, done) -> bool:
     t0 = dev.now()
     dev.start(pkg)
     end = time.time() + WAIT_S
+    started = False
     while time.time() < end:
         time.sleep(1)
         if done(t0):
             return True
+        running = bool(dev.sh(f"pidof {pkg}").strip())
+        if started and not running:
+            return False  # 앱이 꺼졌다 (가져오기 화면에서 닫았거나 오류)
+        started |= running
     return False
 
 

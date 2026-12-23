@@ -2031,7 +2031,7 @@ int cmd_render_import(int argc, char** argv) {
     return 2;
   }
   ft::FontLibrary fonts(argv[2]);
-  ft::ImportScreen ui(std::strcmp(argv[3], "ft2") == 0 ? 2 : 1, "1.0.0");
+  ft::ImportScreen ui(std::strcmp(argv[3], "ft2") == 0 ? 2 : 1, "1.0.1");
   const std::string page = argv[4];
   if (page == "info") ui.page = ft::ImportScreen::Page::Info;
   if (page == "working") {

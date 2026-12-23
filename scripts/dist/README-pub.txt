@@ -7,8 +7,8 @@ Farland Tactics 1·2를 안드로이드에서 하기 위한 비공식 팬 제작
 
 들어 있는 파일
 --------------
-  FT1Port-1.0.0.apk    Farland Tactics용 앱 (패키지 org.ftport.pub.ft1)
-  FT2Port-1.0.0.apk    Farland Tactics 2용 앱 (패키지 org.ftport.pub.ft2)
+  FT1Port-1.0.1.apk    Farland Tactics용 앱 (패키지 org.ftport.pub.ft1)
+  FT2Port-1.0.1.apk    Farland Tactics 2용 앱 (패키지 org.ftport.pub.ft2)
   ftimport.exe         PC 도구 (Windows): 원본 데이터를 꺼내 휴대폰에 옮기기 좋게 만듦
   LICENSE.txt          이 앱과 도구의 라이선스 (GNU GPL v3.0 이상)
   NOTICE.txt           함께 쓴 소프트웨어·글꼴의 라이선스 고지
@@ -19,7 +19,7 @@ Farland Tactics 1·2를 안드로이드에서 하기 위한 비공식 팬 제작
 1. 앱 설치
 ----------
 APK를 기기로 복사한 뒤 파일 앱에서 누릅니다. "출처를 알 수 없는 앱" 설치를 묻는 화면이 나오면
-그 파일 앱에 설치를 허용합니다. (PC에서는 adb install FT2Port-1.0.0.apk 로도 됩니다.)
+그 파일 앱에 설치를 허용합니다. (PC에서는 adb install FT2Port-1.0.1.apk 로도 됩니다.)
 
 2. 원본 데이터 가져오기 (처음 한 번)
 -----------------------------------

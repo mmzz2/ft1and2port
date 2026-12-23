@@ -17,7 +17,7 @@
 | 개발용 APK (서명 키 없이) | `platform\android\gradlew.bat assembleFt1pubDebug` 등 | `platform\android\app\build\outputs\apk\` | 개인판 변형만 필요 |
 
 공개판 배포본의 구성은 다음과 같습니다.
-- `FT1Port-1.0.0.apk`, `FT2Port-1.0.0.apk` (각 약 17MB, 게임 데이터 없음)
+- `FT1Port-1.0.1.apk`, `FT2Port-1.0.1.apk` (각 약 17MB, 게임 데이터 없음)
 - `ftimport.exe` (원본 설치 폴더나 CD 이미지에서 데이터를 꺼내는 PC 도구)
 - `README.txt`, `NOTICE.txt`, `LICENSE.txt`, `SHA256.txt`
 
@@ -179,7 +179,7 @@ scripts\build-dist.cmd pub
   - 앱을 강제 종료했다가 다시 켜서 세이브를 꺼내거나 넣습니다. 게임 중이면 먼저 게임 안에서 저장하세요.
   - 기기가 여러 대 연결돼 있으면 `-s <시리얼>`로 고릅니다.
   - 공개판과 개인판이 둘 다 깔려 있으면 `--pub` 또는 `--personal`로 고릅니다.
-  - 1.0.0 앱은 백업 파일을 adb가 읽을 수 없게 만들어서 backup이 실패합니다. 다음 버전 앱에서 고쳤습니다.
+  - 1.0.0 앱은 백업 파일을 adb가 읽을 수 없게 만들어서 backup이 실패합니다. 1.0.1에서 고쳤습니다.
 - **테스트:** `python -m pytest tests`
   - 데스크톱 빌드가 필요합니다.
   - 원본·글꼴이 없는 테스트는 건너뜁니다. 원본 없이 받은 그대로면 31개 통과, 나머지는 건너뜀입니다.

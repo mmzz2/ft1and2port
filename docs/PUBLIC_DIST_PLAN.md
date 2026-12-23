@@ -313,7 +313,7 @@ P1~P4는 데스크톱(`fttool`)으로 먼저 만들고 확인한 뒤 P5에서 �
   - 자산 풀기는 자산에 게임 데이터가 없으면 `game/`을 지우지 않습니다.
 - **판본 바꾸기:** 가져올 때만 고릅니다. 바꾸려면 앱 저장소를 지우고 다시 가져옵니다 (README에 적음, "다시 가져오기" 메뉴 없음 결정에 따름).
 - **배포본:** `scripts\build-dist.cmd pub dist2` → `work\dist2\pub\`
-  - `FT1Port-1.0.0.apk`, `FT2Port-1.0.0.apk`, `ftimport.exe`, `README.txt`(두 길 안내), `NOTICE.txt`(SDL3·stb_vorbis·Noto OFL·libogg·libvorbis 전문, [tools/make_notice.py](../tools/make_notice.py)), `SHA256.txt`.
+  - `FT1Port-1.0.1.apk`, `FT2Port-1.0.1.apk`, `ftimport.exe`, `README.txt`(두 길 안내), `NOTICE.txt`(SDL3·stb_vorbis·Noto OFL·libogg·libvorbis 전문, [tools/make_notice.py](../tools/make_notice.py)), `SHA256.txt`.
 - **확인:**
   - 테스트: `import-picked`로 묶음 폴더(위 폴더를 골라도 됨)·꺼낸 폴더·ZIP이 든 폴더, 다른 게임(기존 데이터 그대로), 빈 폴더를 봅니다. `render-import`로 화면을 그려 봤습니다.
   - 깨끗한 에뮬레이터(Pixel 7, API 34):
